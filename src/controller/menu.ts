@@ -71,11 +71,6 @@ function statusLabel(room: IRoom, mode: IMode): string {
     return room.status === 'closed' ? mode.texts.closed.toLowerCase() : 'идёт набор';
 }
 
-function withPrivacy(deps: IDeps, text: string): string {
-    const url = deps.settings.privacyUrl;
-    return url ? `${text}\n\n${T.privacy(url)}` : text;
-}
-
 async function showMenu(deps: IDeps, bc: TCtx): Promise<void> {
     delete bc.userData.draft;
     delete bc.userData.voiceHistory;
@@ -97,10 +92,7 @@ async function showMenu(deps: IDeps, bc: TCtx): Promise<void> {
         .join(', ');
     reply(
         bc,
-        withPrivacy(
-            deps,
-            `Играем вместе: ${titles}. Создайте игру или войдите по коду из приглашения.`,
-        ),
+        `Играем вместе: ${titles}. Создайте игру или войдите по коду из приглашения.`,
         buttons,
     );
 }
@@ -290,7 +282,7 @@ const CODE_HELP_TEXT = [
 
 export function registerMenu(bot: Bot, deps: IDeps): void {
     const showHelp = command((bc) => {
-        reply(bc, withPrivacy(deps, T.help), MENU_BUTTONS);
+        reply(bc, T.help, MENU_BUTTONS);
     });
     bot.addAction(A.help, showHelp);
     bot.addCommand('help', ['помощь', '/help', 'что ты умеешь'], showHelp);

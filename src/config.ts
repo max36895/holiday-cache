@@ -20,8 +20,6 @@ export interface IAppSettings {
     port: number;
     /** Путь к файлу SQLite; пусто — файловая БД umbot (для разработки) */
     sqliteFile?: string | undefined;
-    /** Ссылка на политику конфиденциальности: в первом сообщении и в помощи */
-    privacyUrl?: string | undefined;
     links: IBotLinks;
     /** Relay-воркер для Telegram API; пусто — запросы к api.telegram.org идут напрямую */
     tgWorkerUrl?: string | undefined;
@@ -35,6 +33,12 @@ export interface IAppSettings {
 
 /** Файл окружения: тот же, из которого umbot читает токены платформ. */
 export const ENV_FILE = './.env';
+
+/** Число из окружения: мусор даёт дефолт, а не NaN, молча отключающий паузу рассылки. */
+function finiteNumber(value: string | undefined, fallback: number): number {
+    const parsed = Number(value ?? fallback);
+    return Number.isFinite(parsed) ? parsed : fallback;
+}
 
 /**
  * Читает настройки: сначала переменные процесса, затем .env.
@@ -51,7 +55,6 @@ export function readSettings(envFile: string = ENV_FILE): IAppSettings {
         // Кривой PORT не должен уронить запуск: NaN и мусор заменяются дефолтом
         port: Number(env('PORT') ?? 3000) || 3000,
         sqliteFile: env('SQLITE_FILE'),
-        privacyUrl: env('PRIVACY_POLICY_URL'),
         links: {
             telegram: env('TELEGRAM_BOT_NAME'),
             vk: env('VK_GROUP'),
@@ -62,7 +65,7 @@ export function readSettings(envFile: string = ENV_FILE): IAppSettings {
         // из файла не дошли бы до процессов без экспорта (cron, systemd без EnvironmentFile)
         tgWorkerUrl: env('TG_WORKER_URL'),
         tgApiSecret: env('TG_API_SECRET'),
-        sendDelayMs: Number(env('SEND_DELAY_MS') ?? 100),
+        sendDelayMs: finiteNumber(env('SEND_DELAY_MS'), 100),
         // Режим разработки включается только явно: случайно запущенный в продакшене
         // бот-консоль BotTest вместо HTTP-сервера опаснее, чем лишняя переменная в .env
         isDev: env('IS_DEV') === '1',

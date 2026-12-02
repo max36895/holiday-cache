@@ -1,6 +1,6 @@
 import { createApp } from '../src/app';
 import { RoomError } from '../src/core/RoomError';
-import { IAppSettings } from '../src/config';
+import { IAppSettings, readSettings } from '../src/config';
 import { A, clipChars, clipText, IPayload } from '../src/ui';
 import { TestBot } from './helpers';
 
@@ -211,5 +211,48 @@ describe('меню содержит кнопку «Помощь»', () => {
         } finally {
             await t.close();
         }
+    });
+});
+
+describe('настройки из окружения: мусор не ломает запуск', () => {
+    const ENV_FILE = './тест-нет-такого-файла.env';
+
+    function withEnv(name: string, value: string | undefined, run: () => void): void {
+        const saved = process.env[name];
+        if (value === undefined) {
+            delete process.env[name];
+        } else {
+            process.env[name] = value;
+        }
+        try {
+            run();
+        } finally {
+            if (saved === undefined) {
+                delete process.env[name];
+            } else {
+                process.env[name] = saved;
+            }
+        }
+    }
+
+    it('мусор в SEND_DELAY_MS даёт дефолт 100, а не NaN, отключающий паузу рассылки', () => {
+        withEnv('SEND_DELAY_MS', 'абракадабра', () => {
+            expect(readSettings(ENV_FILE).sendDelayMs).toBe(100);
+        });
+    });
+
+    it('SEND_DELAY_MS=0 осознанно отключает паузу, пустое значение даёт дефолт', () => {
+        withEnv('SEND_DELAY_MS', '0', () => {
+            expect(readSettings(ENV_FILE).sendDelayMs).toBe(0);
+        });
+        withEnv('SEND_DELAY_MS', '', () => {
+            expect(readSettings(ENV_FILE).sendDelayMs).toBe(100);
+        });
+    });
+
+    it('мусор в PORT даёт дефолт 3000', () => {
+        withEnv('PORT', 'не-число', () => {
+            expect(readSettings(ENV_FILE).port).toBe(3000);
+        });
     });
 });

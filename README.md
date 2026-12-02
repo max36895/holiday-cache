@@ -4,7 +4,11 @@
   <img src="assets/logo.svg" alt="Праздничный Тайник" width="540">
 </p>
 
-Бот на [umbot](https://github.com/max36895/universal_bot-ts): люди из **Telegram, VK, MAX и Алисы** играют в
+<p align="center">
+  <a href="https://github.com/max36895/holiday-cache/actions/workflows/ci.yml"><img src="https://github.com/max36895/holiday-cache/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
+Бот на [umbot](https://github.com/max36895/umbot): люди из **Telegram, VK, MAX и Алисы** играют в
 одну игру по коду комнаты. В тайнике — Тайный Санта, дни рождения команды, анонимные валентинки,
 тайный даритель и сбор на встречу: всё спрятано до назначенного часа. «Создать игру» открывает выбор
 с описаниями режимов.
@@ -47,7 +51,6 @@ npm start
 | ------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `SQLITE_FILE`                                                       | файл базы SQLite. Пусто — файловая БД umbot (для разработки) |
 | `TELEGRAM_BOT_NAME`, `VK_GROUP`, `MAX_BOT_NAME`, `ALISA_SKILL_NAME` | ссылки на бота в тексте приглашения                          |
-| `PRIVACY_POLICY_URL`                                                | ссылка на политику конфиденциальности в меню и «помощи»      |
 | `SEND_DELAY_MS`                                                     | пауза между сообщениями рассылки (по умолчанию 100 мс)       |
 
 ### Задачи cron

@@ -11,11 +11,6 @@ if (!settings.sqliteFile) {
         'SQLITE_FILE не задан: данные хранятся в файловой БД umbot (только для разработки).',
     );
 }
-if (!settings.privacyUrl) {
-    appContext.logWarn(
-        'PRIVACY_POLICY_URL не задан: ссылки на политику конфиденциальности не будет.',
-    );
-}
 if (!settings.tgWorkerUrl) {
     appContext.logWarn(
         'TG_WORKER_URL не задан: запросы к Telegram API идут напрямую. Если сеть хостинга не пускает к api.telegram.org, задайте relay-воркер.',
