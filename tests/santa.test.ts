@@ -95,7 +95,7 @@ describe('SantaMode без БД', () => {
         const noDate = { ...room, settings: { budget: 'до 1500 ₽' } };
         expect(SantaMode.schedule?.(ctx({ room: noDate }))).toBe('2026-11-08T00:00:00.000Z');
         const result = await SantaMode.onSchedule?.(ctx({ room: noDate }));
-        expect(result?.ownerMessage?.text).toContain('в наборе уже больше недели');
+        expect(result?.ownerMessage?.text).toContain('игра уже больше недели в наборе');
         expect(result?.ownerMessage?.key).toBe('santa-nudge:room');
         expect(result?.room).toEqual({ settings: { nudged: '1' } });
         // С датой обмена не подгоняем, после подгона — тишина

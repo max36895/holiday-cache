@@ -210,9 +210,9 @@ describe('Тайный Санта через Алису', () => {
         const code = codeOf(await t.createGame('owner', false, 'Семья'));
         await t.join('anya', code);
         const mine = await t.alisa('anya', 'мои игры');
-        expect(mine.buttons.map((b) => b.title)).toContain('Семья · набор');
+        expect(mine.buttons.map((b) => b.title)).toContain('Семья');
         const ownerList = await t.alisa('owner', 'мои игры');
-        expect(ownerList.buttons.map((b) => b.title)).toContain('Семья · набор · организатор');
+        expect(ownerList.buttons.map((b) => b.title)).toContain('Семья');
         const card = await t.alisaClick('owner', ownerList, 'Семья');
         const confirm = await t.alisaClick('owner', card, 'Удалить игру');
         const deleted = await t.alisaClick('owner', confirm, 'Да, удалить');

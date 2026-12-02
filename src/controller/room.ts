@@ -36,7 +36,7 @@ function renderMembers(bc: TCtx, view: IRoomView, page: number): void {
     const count =
         active === participants.length
             ? `${participants.length}`
-            : `в игре ${active} из ${participants.length}`;
+            : `${active} из ${participants.length}`;
     const lines = [`Участники «${room.title}» (${count}):`];
     slice.forEach((p, i) => {
         const delivery = p.delivery && p.userId ? ` — ${DELIVERY_TEXT[p.delivery]}` : '';

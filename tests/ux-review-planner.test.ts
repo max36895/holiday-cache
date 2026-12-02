@@ -64,7 +64,7 @@ describe('Дни рождения: A. создание организаторо�
         expect(msk.text).toContain('Вы участвуете в игре сами или только организуете?');
         const created = await t.alisaClick('pedant', msk, 'Только организую');
         expect(created.text).toContain('Игра создана');
-        expect(created.text).toContain('Europe/Moscow');
+        expect(created.text).toContain('Москва');
         expect(created.text).toContain('Вы только организуете эту игру.');
         expect(codeOf(created)).toMatch(/^[2-9A-HJ-NP-Z]{6}$/);
     });
@@ -87,7 +87,7 @@ describe('Дни рождения: A. создание организаторо�
         const card = t.sent[t.sent.length - 2]!;
         expect(card.text).toContain('Игра создана');
         expect(invite.text).toContain('Пришлите боту код');
-        expect(card.text).toContain('Europe/Moscow');
+        expect(card.text).toContain('Москва');
         expect(card.text).toContain('Вы: Ольга. День рождения: 1 июня');
         expect(card.text).toContain('В игре 1 участник');
     });
@@ -255,7 +255,7 @@ describe('Дни рождения: D. напоминания и часовой �
         expect(week?.outgoing[0]?.participantId).not.toBe(anya.participant.id);
         expect(week?.outgoing[0]?.participantId).toBe(boris.participant.id);
         expect(week?.outgoing[0]?.text).toContain(
-            'через 7 дней день рождения отмечает Аня — 14 марта',
+            'через неделю день рождения отмечает Аня — 14 марта',
         );
 
         // 10:00 на Камчатке 14 марта = 22:00 UTC 13 марта: «сегодня» — снова не имениннице

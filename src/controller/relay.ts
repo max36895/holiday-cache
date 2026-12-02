@@ -32,10 +32,10 @@ function pageItems<T>(
     const end = newest ? items.length - page * size : start + size;
     const buttons: IButton[] = [];
     if (page > 0) {
-        buttons.push(btn(newest ? 'Более поздние' : 'Назад', action, { r: roomId, pg: page - 1 }));
+        buttons.push(btn(newest ? 'Более поздние' : '← Назад', action, { r: roomId, pg: page - 1 }));
     }
     if (page < pages - 1) {
-        buttons.push(btn(newest ? 'Более ранние' : 'Далее', action, { r: roomId, pg: page + 1 }));
+        buttons.push(btn(newest ? 'Более ранние' : 'Далее →', action, { r: roomId, pg: page + 1 }));
     }
     return { items: items.slice(start, end), buttons };
 }
@@ -146,12 +146,19 @@ async function showOutbox(deps: IDeps, bc: TCtx): Promise<void> {
     const roomId = requireRoomId(bc);
     const pending = await deps.relay.outbox(userOf(bc), roomId);
     const page = pageItems(pending, 6, bc, A.outbox, roomId);
-    const buttons = page.items.map((r) => btn(`Отменить: ${r.text}`, A.unsend, { x: r.id }));
-    reply(bc, pending.length ? T.outbox : 'Недоставленных сообщений нет.', [
-        ...buttons,
-        ...page.buttons,
-        backToRoom(roomId),
-    ]);
+    const buttons = page.items.map((r, i) =>
+        btn(`Отменить${pending.length > 1 ? ` ${i + 1}` : ''}`, A.unsend, { x: r.id }),
+    );
+    const lines = [T.outbox];
+    for (const [i, relay] of page.items.entries()) {
+        const suffix = pending.length > 1 ? ` ${i + 1}` : '';
+        lines.push(`\n${suffix.trim()} «${relay.text}»`);
+    }
+    reply(
+        bc,
+        pending.length ? lines.join('\n') : 'Недоставленных сообщений нет.',
+        [...buttons, ...page.buttons, backToRoom(roomId)],
+    );
 }
 
 /**

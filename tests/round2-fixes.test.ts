@@ -129,7 +129,7 @@ describe('фраза с кодом и перезапуск навыка', () => 
         for (const last of '23456789') {
             expect((await t.alisa('hacker', `CCCCC${last}`)).text).toContain('не найдена');
         }
-        expect((await t.alisa('hacker', 'CCCCCA')).text).toContain('Осталось попыток: 1');
+        expect((await t.alisa('hacker', 'CCCCCA')).text).toContain('Осталось 1 попытка');
         expect((await t.alisa('hacker', 'CCCCCB')).text).toContain('Это последняя попытка');
         expect((await t.alisa('hacker', 'CCCCCC')).text).toContain('Слишком много неверных кодов');
         // Верный код в блокировку не попает: нашедший код не виноват
@@ -141,7 +141,7 @@ describe('фраза с кодом и перезапуск навыка', () => 
         for (let i = 0; i < 8; i++) {
             await t.alisa('hacker', 'AB10OL');
         }
-        expect((await t.alisa('hacker', 'AB10OL')).text).toContain('Осталось попыток: 1');
+        expect((await t.alisa('hacker', 'AB10OL')).text).toContain('Осталось 1 попытка');
     });
 });
 

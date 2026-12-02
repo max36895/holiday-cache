@@ -66,6 +66,19 @@ const CITY_ZONES: Readonly<Record<string, string>> = {
     екатеринбург: 'Asia/Yekaterinburg',
 };
 
+/** Имя пояса для человека: «Europe/Moscow» → «Москва», неизвестный пояс — как есть. */
+const ZONE_CITIES: Readonly<Record<string, string>> = {
+    'Europe/Moscow': 'Москва',
+    'Europe/Kaliningrad': 'Калининград',
+    'Asia/Yekaterinburg': 'Екатеринбург',
+    'Asia/Novosibirsk': 'Новосибирск',
+    UTC: 'UTC',
+};
+
+export function timezoneLabel(timezone: string): string {
+    return ZONE_CITIES[timezone] ?? timezone;
+}
+
 /**
  * Приводит пояс к IANA, если человек ответил кириллицей: «Европа/Москва» или
  * просто «Москва». Латинские имена проходит насквозь.

@@ -411,7 +411,7 @@ describe('UX-обзор: G, H, I, J', () => {
         t.now = new Date('2026-11-14T12:01:00Z'); // неделя после создания
         expect((await t.app.scheduler.tick()).messages).toBe(1);
         const nudge = last(OWNER);
-        expect(nudge.text).toContain('игра в наборе уже больше недели');
+        expect(nudge.text).toContain('игра уже больше недели в наборе');
         expect(nudge.text).toContain('Напомните участникам код игры');
         expect((await t.app.scheduler.tick()).messages).toBe(0);
         expect((await t.app.service.store.findRoom(roomId))?.settings.nudged).toBe('1');

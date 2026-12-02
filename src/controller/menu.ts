@@ -54,15 +54,6 @@ const CARD_TITLES: readonly { title: string; action: string }[] = [
 /** Алиса перезапускает навык в старой сессии той же фразой: это запрос меню, а не болтовня. */
 const SKILL_LAUNCH = /^(?:запусти|запустить|открой)\s+навык(?=\s|$)/i;
 
-/**
- * Короткий статус для кнопки списка: подпись ограничена 40 символами, длинные
- * статусы режимов («жеребьёвка уже проведена») в неё не помещаются вместе с
- * названием. Полный статус виден в тексте списка и в карточке игры.
- */
-function shortStatus(room: IRoom): string {
-    return { open: 'набор', closed: 'закрыта', finished: 'завершена' }[room.status];
-}
-
 /** Полный статус для текстового списка «Мои игры». */
 function statusLabel(room: IRoom, mode: IMode): string {
     if (room.status === 'finished') {
@@ -85,16 +76,18 @@ async function showMenu(deps: IDeps, bc: TCtx): Promise<void> {
         delete bc.userData.currentRoomId;
     }
     // Названия режимов — одной строкой: полные описания игрок услышит на экране
-    // выбора («Во что играем?»), чтобы читать одно и то же дважды не пришлось
+    // выбора («Во что играем?»), чтобы читать одно и то же дважды не пришлось.
+    // Для Алисы без экрана это весь ответ на запуск навыка: в нём же — что за
+    // навык и какие команды сказать голосом, без дублей слов-команд.
     const titles = deps.service.modes
         .menu(deps.service.now(), DEFAULT_TIMEZONE)
         .map((m) => m.title)
         .join(', ');
-    reply(
-        bc,
-        `Играем вместе: ${titles}. Создайте игру или войдите по коду из приглашения.`,
-        buttons,
-    );
+    const about =
+        'Навык для компании: одна комната для Telegram, VK, MAX и Алисы — жеребьёвка, анонимные поздравления, дни рождения и сбор на встречу.';
+    const hint =
+        'Скажите «создать» — новая игра, «мои игры» — свои игры, «помощь» — справка, «удалить мои данные» — стереть всё. Или просто пришлите код игры из приглашения.';
+    reply(bc, `Играем вместе: ${titles}.\n${about}\n${hint}`, buttons);
 }
 
 /** Создание игры: меню режимов, если их больше одного, иначе сразу мастер. */
@@ -239,11 +232,11 @@ async function showMyRooms(deps: IDeps, bc: TCtx): Promise<void> {
         lines.push(
             `${index + 1}. ${room.title} — ${statusLabel(room, mode)}${isOwner ? ', вы организатор' : ''}`,
         );
-        return btn(
-            buttonTitle(`${room.title} · ${shortStatus(room)}${isOwner ? ' · организатор' : ''}`),
-            A.room,
-            { r: room.id },
-        );
+        // Кнопка — только название игры: статус и «вы организатор» уже названы в
+        // тексте списка строкой выше, повторять их в подписи кнопки избыточно
+        // (модерация: «текст в кнопке дублирует текст ответа»). Голосом название
+        // игры назвать проще, чем «привет · набор · организатор».
+        return btn(buttonTitle(room.title), A.room, { r: room.id });
     });
     // Игры за лимитом клавиатур не пропадают молча: человек видит, сколько их
     if (rooms.length > MY_ROOMS_LIMIT) {
@@ -287,9 +280,13 @@ export function registerMenu(bot: Bot, deps: IDeps): void {
     bot.addAction(A.help, showHelp);
     bot.addCommand('help', ['помощь', '/help', 'что ты умеешь'], showHelp);
 
-    bot.addCommand('get_code', CODE_HELP_SLOTS, (_, bc) => {
-        bc.text = CODE_HELP_TEXT;
-    });
+    bot.addCommand(
+        'get_code',
+        CODE_HELP_SLOTS,
+        command((bc) => {
+            reply(bc, CODE_HELP_TEXT, [MENU_BUTTON]);
+        }),
+    );
 
     bot.addCommand(
         'forget',

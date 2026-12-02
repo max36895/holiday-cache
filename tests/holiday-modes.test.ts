@@ -61,7 +61,7 @@ describe.each([false, true])('новые режимы: файловая БД = %
         t.now = new Date('2027-03-07T07:00:00Z');
         const before = await t.app.service.runSchedule(r.id);
         expect(before?.outgoing).toHaveLength(12);
-        expect(before?.outgoing.every((m) => m.text.includes('через 7 дней'))).toBe(true);
+        expect(before?.outgoing.every((m) => m.text.includes('через неделю'))).toBe(true);
         expect(await t.app.service.runSchedule(r.id)).toBeNull();
         const late = { platform: 'telegram', userId: 'late' };
         t.now = new Date('2027-03-07T08:00:00Z');

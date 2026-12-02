@@ -459,7 +459,7 @@ export const SantaMode: IMode = {
                 ownerMessage: {
                     key: `santa-nudge:${room.id}`,
                     text: [
-                        `🎅 «${room.title}»: игра в наборе уже больше недели.`,
+                        `🎅 «${room.title}»: игра уже больше недели в наборе.`,
                         'Напомните участникам код игры или проведите жеребьёвку, когда соберутся.',
                     ].join('\n'),
                 },

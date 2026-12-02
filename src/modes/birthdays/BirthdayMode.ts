@@ -1,4 +1,4 @@
-import { addDays, formatDate, localDate, zonedTime } from '../../core/time';
+import { addDays, formatDate, localDate, timezoneLabel, zonedTime } from '../../core/time';
 import { IParticipant } from '../../core/types';
 import { IQuestion } from '../../core/Wizard';
 import { IMode, IModeContext, IPersonalMessage } from '../IMode';
@@ -59,7 +59,7 @@ function reminderText(
     // Дата праздника отличается от названной только у 29 февраля в невисокосный год
     const shifted = e.date.slice(5) !== birthday;
     if (!shifted) {
-        return `«${title}»: ${e.days ? 'через 7 дней' : 'сегодня'} день рождения отмечает ${e.hero.name} — ${date}.`;
+        return `«${title}»: ${e.days ? 'через неделю' : 'сегодня'} день рождения отмечает ${e.hero.name} — ${date}.`;
     }
     return e.days
         ? `«${title}»: через неделю день рождения отмечает ${e.hero.name} — ${date} (в этом году поздравим 28-го).`
@@ -81,7 +81,7 @@ export const BirthdayMode: IMode = {
         closed: 'Комната закрыта',
     },
     describe: (room) =>
-        `Дни рождения команды «${room.title}»\nЧасовой пояс: ${room.timezone}. Напоминания в 10:00.`,
+        `Дни рождения команды «${room.title}»\nЧасовой пояс: ${timezoneLabel(room.timezone)}. Напоминания в 10:00.`,
     actions: (ctx) => [
         { id: 'dates', title: 'Ближайшие дни рождения' },
         ...(ctx.me ? [{ id: 'bday', title: 'Изменить день рождения', input: BIRTHDAY }] : []),

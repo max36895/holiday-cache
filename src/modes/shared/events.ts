@@ -1,4 +1,4 @@
-import { formatDateTime, zonedTime } from '../../core/time';
+import { formatDateTime, timezoneLabel, zonedTime } from '../../core/time';
 import { IRoom } from '../../core/types';
 import { IQuestion } from '../../core/Wizard';
 import { IModeAction, IModeContext, IModeResult } from '../IMode';
@@ -33,7 +33,7 @@ export function eventDescription(room: IRoom, title: string): string {
     // Дата без года означает ближайшую будущую: если она уехала на другой год — показываем год
     const year = at.slice(0, 4);
     const createdYear = room.createdAt.slice(0, 4);
-    const when = `${formatDateTime(at)} (${room.timezone}${year !== createdYear ? `, ${year}` : ''})`;
+    const when = `${formatDateTime(at)} (${timezoneLabel(room.timezone)}${year !== createdYear ? `, ${year}` : ''})`;
     return `${title} «${room.title}»\n${when}`;
 }
 

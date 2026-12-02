@@ -151,7 +151,7 @@ describe('Валентинки: креативные пользователи', 
         const card = findSent(OWNER, 'Игра создана');
         const { code, roomId } = { code: codeOf(card), roomId: roomIdOf(card) };
         expect(card.text).toContain(VALENTINE_TITLE);
-        expect(card.text).toContain('14 февраля в 08:00 (Europe/Moscow)');
+        expect(card.text).toContain('14 февраля в 08:00 (Москва)');
         expect(card.text).toContain('Лимит: 20 поздравлений по 500 символов');
 
         await joinTG(ROMANTIC, code, 'Романтик Влюблённый');
@@ -254,21 +254,21 @@ describe('Валентинки: креативные пользователи', 
         await t.telegramPress(ROMANTIC, { action: A.outbox, r: roomId });
         const outbox = last(ROMANTIC);
         expect(outbox.text).toContain('Ваши сообщения, которые ещё не доставлены:');
-        const long = outbox.buttons.find((b) => b.title.startsWith('Отменить: 💌'))!;
-        expect([...long.title]).toHaveLength(40); // режется по кодпойнтам — эмодзи цел
-        expect(long.title.endsWith('…')).toBe(true);
-        await t.telegramPress(ROMANTIC, long.payload!);
+        const unsendButtons = outbox.buttons.filter((b) => b.payload?.action === A.unsend);
+        expect(unsendButtons).toHaveLength(2);
+        const first = unsendButtons[0]!;
+        await t.telegramPress(ROMANTIC, first.payload!);
         expect(last(ROMANTIC).text).toBe('Сообщение отменено.');
 
         // Отменяет то же самое ещё раз — вежливое «уже отменено» вместо «игру удалили»
-        await t.telegramPress(ROMANTIC, long.payload!);
+        await t.telegramPress(ROMANTIC, first.payload!);
         expect(last(ROMANTIC).text).toBe('Сообщение уже отменено.');
 
         // Осталось одно недоставленное
         await t.telegramPress(ROMANTIC, { action: A.outbox, r: roomId });
-        expect(last(ROMANTIC).buttons.filter((b) => b.title.startsWith('Отменить:'))).toHaveLength(
-            1,
-        );
+        expect(
+            last(ROMANTIC).buttons.filter((b) => b.payload?.action === A.unsend),
+        ).toHaveLength(1);
     });
 
     it('D: доставка по сроку всем, Алиса читает в карточке, после срока приём закрыт', async () => {
@@ -864,7 +864,7 @@ describe('Креативные крайности: имена, кнопки, э�
         await click(BORETS, 'Участвую');
         // Сам вопрос про имя ничего не говорит о лимите
         const prompt = last(BORETS).text;
-        expect(prompt).toContain('Оставить так или напишете другое имя');
+        expect(prompt).toContain('Оставить это имя или напишете другое имя');
         expect(prompt).not.toContain('символ');
         await t.telegram(BORETS, 'Ю'.repeat(100), 'Новичок');
         expect(last(BORETS).text).toContain('Слишком длинно: не больше 40 символов');
