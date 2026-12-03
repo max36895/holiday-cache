@@ -32,7 +32,9 @@ function pageItems<T>(
     const end = newest ? items.length - page * size : start + size;
     const buttons: IButton[] = [];
     if (page > 0) {
-        buttons.push(btn(newest ? 'Более поздние' : '← Назад', action, { r: roomId, pg: page - 1 }));
+        buttons.push(
+            btn(newest ? 'Более поздние' : '← Назад', action, { r: roomId, pg: page - 1 }),
+        );
     }
     if (page < pages - 1) {
         buttons.push(btn(newest ? 'Более ранние' : 'Далее →', action, { r: roomId, pg: page + 1 }));
@@ -154,11 +156,11 @@ async function showOutbox(deps: IDeps, bc: TCtx): Promise<void> {
         const suffix = pending.length > 1 ? ` ${i + 1}` : '';
         lines.push(`\n${suffix.trim()} «${relay.text}»`);
     }
-    reply(
-        bc,
-        pending.length ? lines.join('\n') : 'Недоставленных сообщений нет.',
-        [...buttons, ...page.buttons, backToRoom(roomId)],
-    );
+    reply(bc, pending.length ? lines.join('\n') : 'Недоставленных сообщений нет.', [
+        ...buttons,
+        ...page.buttons,
+        backToRoom(roomId),
+    ]);
 }
 
 /**

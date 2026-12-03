@@ -234,11 +234,7 @@ describe('ядро на тестовом режиме: все возможнос
         }
         await t.telegramPress(1, { action: A.outbox, r: roomId });
         const outbox = t.lastTo(1);
-        expect(outbox.buttons.map((b) => b.title)).toEqual([
-            'Отменить 1',
-            'Отменить 2',
-            'К игре',
-        ]);
+        expect(outbox.buttons.map((b) => b.title)).toEqual(['Отменить 1', 'Отменить 2', 'К игре']);
         await t.telegramPress(1, press(outbox, 'Отменить 2'));
         expect(t.lastTo(1).text).toBe('Сообщение отменено.');
 

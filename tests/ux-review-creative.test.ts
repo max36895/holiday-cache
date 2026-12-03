@@ -266,9 +266,9 @@ describe('Валентинки: креативные пользователи', 
 
         // Осталось одно недоставленное
         await t.telegramPress(ROMANTIC, { action: A.outbox, r: roomId });
-        expect(
-            last(ROMANTIC).buttons.filter((b) => b.payload?.action === A.unsend),
-        ).toHaveLength(1);
+        expect(last(ROMANTIC).buttons.filter((b) => b.payload?.action === A.unsend)).toHaveLength(
+            1,
+        );
     });
 
     it('D: доставка по сроку всем, Алиса читает в карточке, после срока приём закрыт', async () => {
