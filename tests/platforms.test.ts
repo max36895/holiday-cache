@@ -16,7 +16,7 @@ function press(
     return payload;
 }
 
-describe('VK и MAX: одна игра в трёх мессенджерах', () => {
+describe('Telegram, VK и MAX', () => {
     let t: TestBot;
 
     beforeEach(() => {
@@ -27,6 +27,31 @@ describe('VK и MAX: одна игра в трёх мессенджерах', ()
         await t.close();
         expect(t.errors).toEqual([]);
     });
+
+    it.each([
+        ['telegram', 9001],
+        ['vk', VK_USER],
+        ['max', MAX_USER],
+    ] as const)(
+        'в %s обзор возможностей отличается от справки и сохраняет шаг анкеты',
+        async (send, userId) => {
+            await t[send](userId, 'помощь');
+            expect(t.lastTo(userId).text).toContain('Как играть');
+
+            await t[send](userId, 'Что ты умеешь?');
+            const overview = t.lastTo(userId).text;
+            expect(overview).toContain('Доступные режимы: Тайный Санта');
+            expect(overview).not.toContain('Как играть');
+
+            await t[send](userId, 'создать');
+            const question = t.lastTo(userId).text;
+            await t[send](userId, 'Что ты умеешь?');
+            expect(t.lastTo(userId).text).toContain(overview);
+            expect(t.lastTo(userId).text).toContain(question);
+            await t[send](userId, 'Офис 2026');
+            expect(t.lastTo(userId).text).toContain('юджет');
+        },
+    );
 
     it('вход из VK по коду и по ref, из MAX по ссылке и кнопкой; жеребьёвка доходит каждому', async () => {
         const created = await t.createGame('owner', true);

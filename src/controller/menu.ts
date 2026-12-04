@@ -7,6 +7,8 @@ import { T } from '../texts';
 import { A, btn, buttonTitle, IButton, readPayload } from '../ui';
 import {
     backToRoom,
+    CAPABILITIES_COMMAND,
+    capabilitiesText,
     command,
     dispatch,
     IDeps,
@@ -278,7 +280,14 @@ export function registerMenu(bot: Bot, deps: IDeps): void {
         reply(bc, T.help, MENU_BUTTONS);
     });
     bot.addAction(A.help, showHelp);
-    bot.addCommand('help', ['помощь', '/help', 'что ты умеешь'], showHelp);
+    bot.addCommand('help', ['помощь', '/help'], showHelp);
+    bot.addCommand(
+        'capabilities',
+        [CAPABILITIES_COMMAND],
+        command((bc) => {
+            reply(bc, capabilitiesText(deps), MENU_BUTTONS);
+        }),
+    );
 
     bot.addCommand(
         'get_code',

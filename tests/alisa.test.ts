@@ -1,5 +1,40 @@
 import { codeOf, roomIdOf, TestBot } from './helpers';
 
+describe('Алиса: вспомогательные команды', () => {
+    let t: TestBot;
+
+    beforeEach(() => {
+        t = new TestBot();
+    });
+
+    afterEach(async () => {
+        await t.close();
+        expect(t.errors).toEqual([]);
+    });
+
+    it('отдельно описывает возможности, а кнопка открывает справку', async () => {
+        const menu = await t.alisa('owner', 'меню');
+        const help = await t.alisa('owner', 'помощь');
+        const capabilities = await t.alisa('owner', 'Что ты умеешь?');
+
+        expect(capabilities.text).toContain('Доступные режимы: Тайный Санта');
+        expect(capabilities.text).not.toContain('Как играть');
+        expect(help.text).toContain('Как играть');
+        expect(help.text).toContain('Команды:');
+        expect(await t.alisaClick('owner', menu, 'Помощь')).toEqual(help);
+    });
+
+    it('после обзора возможностей продолжает создание игры с того же вопроса', async () => {
+        const question = await t.alisa('owner', 'создать');
+        const capabilities = await t.alisa('owner', 'Что ты умеешь?');
+
+        expect(capabilities.text).toContain('Доступные режимы: Тайный Санта');
+        expect(capabilities.text).toContain(question.text);
+        expect(capabilities.buttons).toEqual(question.buttons);
+        expect((await t.alisa('owner', 'Офис 2026')).text).toContain('юджет');
+    });
+});
+
 describe('Алиса: пушей нет, всё читается в карточке игры', () => {
     let t: TestBot;
 

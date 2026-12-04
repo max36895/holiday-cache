@@ -126,6 +126,13 @@ export const MENU_BUTTONS: readonly IButton[] = [
 /** Кнопка возврата в меню. */
 export const MENU_BUTTON: IButton = btn('Меню', A.menu);
 
+export const CAPABILITIES_COMMAND = 'что ты умеешь';
+
+export function capabilitiesText({ service }: IDeps): string {
+    const titles = service.modes.all.map((mode) => mode.title).join(', ');
+    return T.capabilities(titles);
+}
+
 /**
  * Кнопка возврата к карточке комнаты.
  *

@@ -6,6 +6,8 @@ import { participantLabel, T } from '../texts';
 import { A, btn, IButton, readPayload } from '../ui';
 import {
     backToRoom,
+    CAPABILITIES_COMMAND,
+    capabilitiesText,
     dispatch,
     IDeps,
     inputText,
@@ -42,7 +44,7 @@ const RELAY_TEXT: IQuestion = {
 /** Слова, которыми пользователь выходит из мастера: запрос уходит обычным командам. */
 const ESCAPE_WORDS = ['меню', '/start', 'отмена', 'создать', 'мои игры'];
 /** «Помощь» мастер не прерывает: справка показывается, вопрос повторяется. */
-const HELP_WORDS = ['помощь', '/help', 'что ты умеешь'];
+const HELP_WORDS = ['помощь', '/help'];
 const SKIP_WORDS = ['пропустить', 'пропуск', 'нет'];
 const YES_WORDS = ['да', 'да так', 'оставить'];
 const DONE_WORDS = ['готово', 'всё', 'все'];
@@ -372,14 +374,13 @@ export function registerWizard(bot: Bot, deps: IDeps): void {
                 return false;
             }
             const payload = readPayload(bc);
-            // Справка не прерывает мастер: показываем её вместе с текущим вопросом
-            if (!payload && HELP_WORDS.includes((bc.userCommand ?? '').trim())) {
-                ask(bc, draft, question, T.help);
+            const phrase = (bc.userCommand ?? '').trim();
+            // Справка и обзор возможностей показываются вместе с текущим вопросом.
+            if (!payload && phrase.replace(/\?$/, '') === CAPABILITIES_COMMAND) {
+                ask(bc, draft, question, capabilitiesText(deps));
                 return;
             }
-            // Кнопка «Помощь» из старого меню — то же, что текстовая помощь:
-            // вопрос не теряется
-            if (payload?.action === A.help) {
+            if (payload?.action === A.help || (!payload && HELP_WORDS.includes(phrase))) {
                 ask(bc, draft, question, T.help);
                 return;
             }
